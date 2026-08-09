@@ -1,12 +1,52 @@
 // Game configuration and state variables
-const GOAL_CANS = 20;        // Total items needed to collect
+const difficultySettings = {
+  easy: {
+    label: 'Easy',
+    timer: 40,
+    goal: 10,
+    spawnRate: 1100,
+    dirtyChance: 0.15,
+    dirtyPenalty: 1,
+    goalText: 'Collect 10 clean water cans'
+  },
+  normal: {
+    label: 'Normal',
+    timer: 30,
+    goal: 15,
+    spawnRate: 850,
+    dirtyChance: 0.20,
+    dirtyPenalty: 1,
+    goalText: 'Collect 15 clean water cans'
+  },
+  hard: {
+    label: 'Hard',
+    timer: 22,
+    goal: 18,
+    spawnRate: 600,
+    dirtyChance: 0.35,
+    dirtyPenalty: 2,
+    goalText: 'Collect 18 clean water cans'
+  }
+};
+
 let currentCans = 0;         // Current number of items collected
 let gameActive = false;     // Tracks if game is currently running
 let spawnInterval;          // Holds the interval for spawning items
 let timerInterval;         // Holds the interval for the countdown timer
-let timeLeft = 30;          // Starting time for each game
+let timeLeft = difficultySettings.normal.timer; // Starting time for each game
 let feedbackTimeout;        // Keeps the temporary feedback message on screen briefly
 let feedbackActive = false; // Tracks whether temporary feedback is currently shown
+let selectedDifficulty = 'normal';
+let currentDifficultySettings = difficultySettings.normal;
+let targetScore = currentDifficultySettings.goal;
+let winSoundPlayed = false;
+let reachedMilestones = [];
+let milestoneTimeout;
+
+// Audio effects for the game
+const collectSound = new Audio('sounds/collect.mp3');
+const dirtySound = new Audio('sounds/dirty.mp3');
+const winSound = new Audio('sounds/win.mp3');
 
 // DOM elements
 const currentCansElement = document.getElementById('current-cans');
@@ -16,6 +56,9 @@ const startButton = document.getElementById('start-game');
 const resetButton = document.getElementById('reset-game');
 const gameGrid = document.querySelector('.game-grid');
 const celebrationLayer = document.getElementById('celebration-layer');
+const goalDisplay = document.getElementById('goal-display');
+const milestoneMessageElement = document.getElementById('milestone-message');
+const difficultyButtons = document.querySelectorAll('.difficulty-button');
 
 // Messages shown at the end of the game
 const winningMessages = [
@@ -30,6 +73,25 @@ const losingMessages = [
   'The clock ran out, but the mission is still worth it.'
 ];
 
+// Milestone messages for each difficulty
+const milestoneList = {
+  easy: [
+    { score: 3, message: 'Great start! 💧' },
+    { score: 5, message: 'Halfway there! Keep going!' },
+    { score: 8, message: 'Almost there! 🌊' }
+  ],
+  normal: [
+    { score: 5, message: 'Great start! 💧' },
+    { score: 8, message: 'Halfway there! Keep going!' },
+    { score: 12, message: 'Almost there! 🌊' }
+  ],
+  hard: [
+    { score: 5, message: 'Strong start! 💧' },
+    { score: 9, message: 'Halfway there! Keep going!' },
+    { score: 15, message: 'Almost there! 🌊' }
+  ]
+};
+
 // Updates the score display on the page
 function updateScore() {
   currentCansElement.textContent = currentCans;
@@ -40,11 +102,45 @@ function updateTimer() {
   timerElement.textContent = timeLeft;
 }
 
+// Updates the visible goal text based on the chosen difficulty
+function updateGoalDisplay() {
+  goalDisplay.textContent = `Goal: ${difficultySettings[selectedDifficulty].goalText}`;
+}
+
+// Enables or disables the difficulty buttons based on whether the round is active
+function updateDifficultyButtons() {
+  difficultyButtons.forEach(button => {
+    const isSelected = button.dataset.difficulty === selectedDifficulty;
+    button.classList.toggle('is-selected', isSelected);
+    button.setAttribute('aria-pressed', String(isSelected));
+    button.disabled = gameActive;
+  });
+}
+
+// Switches the current difficulty and updates the visible goal
+function selectDifficulty(difficulty) {
+  if (gameActive) return;
+
+  selectedDifficulty = difficulty;
+  currentDifficultySettings = difficultySettings[difficulty];
+  targetScore = currentDifficultySettings.goal;
+  timeLeft = currentDifficultySettings.timer;
+  updateGoalDisplay();
+  updateDifficultyButtons();
+  updateTimer();
+}
+
 // Resets the game back to its ready-to-start state
 function resetGame() {
   gameActive = false;
   currentCans = 0;
-  timeLeft = 30;
+  winSoundPlayed = false;
+  reachedMilestones = [];
+  clearTimeout(milestoneTimeout);
+  milestoneMessageElement.textContent = '';
+  currentDifficultySettings = difficultySettings[selectedDifficulty];
+  targetScore = currentDifficultySettings.goal;
+  timeLeft = currentDifficultySettings.timer;
   clearInterval(spawnInterval);
   clearInterval(timerInterval);
   spawnInterval = null;
@@ -55,9 +151,11 @@ function resetGame() {
   achievementElement.className = 'achievement';
   updateScore();
   updateTimer();
+  updateGoalDisplay();
   createGrid();
   startButton.disabled = false;
   startButton.textContent = 'Start Game';
+  updateDifficultyButtons();
 }
 
 // Shows a short feedback message in the status area
@@ -74,6 +172,28 @@ function showTemporaryFeedback(message) {
       feedbackActive = false;
     }
   }, 1000);
+}
+
+// Shows a small milestone message near the score area
+function showMilestoneMessage(message) {
+  clearTimeout(milestoneTimeout);
+  milestoneMessageElement.textContent = message;
+  milestoneTimeout = setTimeout(() => {
+    milestoneMessageElement.textContent = '';
+  }, 2000);
+}
+
+// Checks whether the player reached a new milestone after collecting a clean can
+function checkMilestones() {
+  const currentMilestones = milestoneList[selectedDifficulty];
+
+  // Use a simple loop so each milestone only shows once per round
+  currentMilestones.forEach(milestone => {
+    if (currentCans >= milestone.score && !reachedMilestones.includes(milestone.score)) {
+      reachedMilestones.push(milestone.score);
+      showMilestoneMessage(milestone.message);
+    }
+  });
 }
 
 // Creates the 3x3 game grid where items will appear
@@ -101,8 +221,8 @@ function spawnWaterCan() {
   // Select a random cell from the grid to place the item
   const randomCell = cells[Math.floor(Math.random() * cells.length)];
 
-  // About 20% chance of spawning dirty water instead of a clean water can
-  const spawnDirtyWater = Math.random() < 0.20;
+  // Use the selected difficulty's dirty-water chance
+  const spawnDirtyWater = Math.random() < currentDifficultySettings.dirtyChance;
 
   if (spawnDirtyWater) {
     randomCell.innerHTML = `
@@ -126,16 +246,24 @@ function startGame() {
 
   gameActive = true;
   currentCans = 0;
-  timeLeft = 30;
+  winSoundPlayed = false;
+  reachedMilestones = [];
+  clearTimeout(milestoneTimeout);
+  milestoneMessageElement.textContent = '';
+  currentDifficultySettings = difficultySettings[selectedDifficulty];
+  targetScore = currentDifficultySettings.goal;
+  timeLeft = currentDifficultySettings.timer;
   achievementElement.textContent = '';
   achievementElement.className = 'achievement';
   clearTimeout(feedbackTimeout);
   feedbackActive = false;
   startButton.disabled = true;
   startButton.textContent = 'Game in Progress';
+  updateDifficultyButtons();
 
   updateScore();
   updateTimer();
+  updateGoalDisplay();
   createGrid();
   spawnWaterCan();
 
@@ -143,7 +271,7 @@ function startGame() {
   clearInterval(spawnInterval);
   clearInterval(timerInterval);
 
-  spawnInterval = setInterval(spawnWaterCan, 1000); // Spawn water cans every second
+  spawnInterval = setInterval(spawnWaterCan, currentDifficultySettings.spawnRate);
   timerInterval = setInterval(() => {
     timeLeft -= 1;
     updateTimer();
@@ -156,6 +284,8 @@ function startGame() {
 
 // Ends the current game and shows a result message
 function endGame() {
+  if (!gameActive) return;
+
   gameActive = false; // Mark the game as inactive
   clearInterval(spawnInterval); // Stop spawning water cans
   clearInterval(timerInterval); // Stop the countdown timer
@@ -168,9 +298,15 @@ function endGame() {
 
   // Pick a random winning or losing message
   let message = '';
-  if (currentCans >= GOAL_CANS) {
+  if (currentCans >= targetScore) {
     message = winningMessages[Math.floor(Math.random() * winningMessages.length)];
     achievementElement.className = 'achievement win';
+    if (!winSoundPlayed) {
+      // Play the win sound only once for a victory
+      winSoundPlayed = true;
+      winSound.currentTime = 0;
+      winSound.play().catch(() => {});
+    }
     startCelebration();
   } else {
     message = losingMessages[Math.floor(Math.random() * losingMessages.length)];
@@ -182,6 +318,7 @@ function endGame() {
   achievementElement.textContent = message;
   startButton.disabled = false;
   startButton.textContent = 'Play Again';
+  updateDifficultyButtons();
 }
 
 // Creates a simple confetti-style celebration for a win
@@ -214,17 +351,22 @@ function handleGridClick(event) {
   }
 
   if (clickedItem.classList.contains('dirty-water')) {
-    // Subtract 2 points and prevent the score from going below zero
-    currentCans = Math.max(0, currentCans - 2);
-    showTemporaryFeedback('-2! Avoid dirty water!');
+    // Apply the selected difficulty's dirty-water penalty
+    currentCans = Math.max(0, currentCans - currentDifficultySettings.dirtyPenalty);
+    dirtySound.currentTime = 0;
+    dirtySound.play().catch(() => {});
+    showTemporaryFeedback(`-${currentDifficultySettings.dirtyPenalty}! Avoid dirty water!`);
   } else {
     currentCans += 1;
+    collectSound.currentTime = 0;
+    collectSound.play().catch(() => {});
     showTemporaryFeedback('+1 clean water!');
+    checkMilestones();
   }
 
   updateScore();
 
-  if (currentCans >= GOAL_CANS) {
+  if (currentCans >= targetScore) {
     endGame();
   }
 }
@@ -233,3 +375,12 @@ function handleGridClick(event) {
 startButton.addEventListener('click', startGame);
 resetButton.addEventListener('click', resetGame);
 gameGrid.addEventListener('click', handleGridClick);
+difficultyButtons.forEach(button => {
+  button.addEventListener('click', () => {
+    selectDifficulty(button.dataset.difficulty);
+  });
+});
+
+// Set the initial state on page load
+updateGoalDisplay();
+updateDifficultyButtons();

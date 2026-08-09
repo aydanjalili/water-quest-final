@@ -4,6 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width">
   <title>Water Quest</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link href="style.css" rel="stylesheet" type="text/css" />
 </head>
 <body>
@@ -12,18 +15,35 @@
       <img class="logo-image" src="img/cw_logo_horizontal.png" alt="charity: water logo" />
       <span class="title-text">Water Quest</span>
     </h1>
-    <p class="game-instructions">Collect 20 items to complete the game!</p>
+    <p class="game-instructions">Collect the target number of clean-water cans before time runs out!</p>
     <div class="stats">
       <p>Cans Collected: <span id="current-cans">0</span></p>
       <span class="stats-divider" aria-hidden="true"></span>
       <p>Time Left: <span id="timer">30</span>s</p>
     </div>
+    <p id="goal-display" class="goal-display">Goal: Collect 15 clean water cans</p>
+    <div id="milestone-message" class="milestone-message" aria-live="polite"></div>
     <div id="achievements" class="achievement" aria-live="polite"></div>
     <div class="game-grid"></div>
+    <div class="difficulty-section" aria-label="Choose difficulty">
+      <p class="difficulty-label">Choose Difficulty</p>
+      <div class="difficulty-buttons">
+        <button type="button" class="difficulty-button" id="difficulty-easy" data-difficulty="easy" aria-pressed="false">Easy</button>
+        <button type="button" class="difficulty-button is-selected" id="difficulty-normal" data-difficulty="normal" aria-pressed="true">Normal</button>
+        <button type="button" class="difficulty-button" id="difficulty-hard" data-difficulty="hard" aria-pressed="false">Hard</button>
+      </div>
+    </div>
     <div class="button-row">
       <button id="start-game">Start Game</button>
       <button id="reset-game" class="secondary-button">Reset</button>
     </div>
+    <footer class="game-footer">
+      <p class="footer-message">Every click is a reminder that access to clean water can change lives.</p>
+      <div class="footer-links">
+        <a class="footer-link primary-link" href="https://www.charitywater.org/" target="_blank" rel="noopener noreferrer">Learn More About charity: water</a>
+        <a class="footer-link secondary-link" href="https://www.charitywater.org/donate" target="_blank" rel="noopener noreferrer">Donate to charity: water</a>
+      </div>
+    </footer>
     <div id="celebration-layer" class="celebration-layer" aria-hidden="true"></div>
   </div>
   <script src="script.js"></script>

@@ -23,7 +23,7 @@ Fonts:
 }
 
 body {
-  font-family: Arial, sans-serif;
+  font-family: "Montserrat", Arial, sans-serif;
   margin: 0;
   padding: 20px;
   background: linear-gradient(135deg, #f7fbff 0%, #eaf6ff 100%);
@@ -59,7 +59,7 @@ body {
 .title-text {
   display: block;
   font-size: 28px;
-  font-weight: bold;
+  font-weight: 800;
 }
 
 .game-instructions {
@@ -84,7 +84,7 @@ body {
 .stats p {
   margin: 0;
   font-size: 17px;
-  font-weight: bold;
+  font-weight: 700;
   color: #233b4d;
   text-align: center;
 }
@@ -102,8 +102,76 @@ body {
   padding: 10px 14px;
   border-radius: 10px;
   text-align: center;
-  font-weight: bold;
+  font-weight: 600;
   color: #233b4d;
+}
+
+.goal-display {
+  margin: 0 0 12px;
+  text-align: center;
+  font-weight: 700;
+  color: #2E9DF7;
+}
+
+.milestone-message {
+  min-height: 24px;
+  margin: 0 auto 10px;
+  text-align: center;
+  font-weight: 700;
+  color: #159A48;
+}
+
+.difficulty-section {
+  margin: 0 auto 14px;
+  max-width: 430px;
+  text-align: center;
+}
+
+.difficulty-label {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #233b4d;
+}
+
+.difficulty-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.difficulty-button {
+  padding: 10px 16px;
+  font-size: 15px;
+  font-weight: 600;
+  border: 2px solid #2E9DF7;
+  background-color: #fff;
+  color: #2E9DF7;
+  box-shadow: none;
+}
+
+.difficulty-button:hover {
+  background-color: #eaf6ff;
+  transform: none;
+}
+
+.difficulty-button.is-selected {
+  background-color: #FFC907;
+  border-color: #FFC907;
+  color: #233b4d;
+  box-shadow: 0 4px 10px rgba(46, 157, 247, 0.2);
+}
+
+.difficulty-button.is-selected:hover {
+  background-color: #ffd84b;
+}
+
+.difficulty-button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
 }
 
 .achievement.feedback {
@@ -213,7 +281,7 @@ button {
   border: none;
   padding: 12px 24px;
   font-size: 16px;
-  font-weight: bold;
+  font-weight: 700;
   border-radius: 999px;
   cursor: pointer;
   display: block;
@@ -245,6 +313,62 @@ button:focus-visible {
 }
 
 .secondary-button:hover {
+  background-color: #1f84d1;
+}
+
+.game-footer {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border-top: 2px solid #eaf6ff;
+  text-align: center;
+  background: linear-gradient(90deg, #fff7c3 0%, #e5f6ff 100%);
+  border-radius: 10px;
+}
+
+.footer-message {
+  margin: 0 0 10px;
+  font-size: 14px;
+  color: #233b4d;
+  font-weight: 600;
+}
+
+.footer-links {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.footer-link {
+  display: inline-block;
+  padding: 9px 14px;
+  border-radius: 999px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 0.2s, box-shadow 0.2s, background-color 0.2s;
+}
+
+.footer-link:hover {
+  transform: translateY(-2px);
+}
+
+.primary-link {
+  background-color: #FFC907;
+  color: #233b4d;
+  box-shadow: 0 3px 8px rgba(46, 157, 247, 0.12);
+}
+
+.primary-link:hover {
+  background-color: #ffd84b;
+}
+
+.secondary-link {
+  background-color: #2E9DF7;
+  color: white;
+  box-shadow: 0 3px 8px rgba(46, 157, 247, 0.18);
+}
+
+.secondary-link:hover {
   background-color: #1f84d1;
 }
 
@@ -322,6 +446,38 @@ button:focus-visible {
   .button-row {
     flex-direction: column;
     align-items: center;
+  }
+
+  .difficulty-buttons {
+    gap: 6px;
+  }
+
+  .difficulty-button {
+    width: 100%;
+    max-width: 180px;
+  }
+
+  .game-footer {
+    padding: 12px;
+  }
+
+  .milestone-message {
+    font-size: 14px;
+  }
+
+  .footer-message {
+    font-size: 13px;
+  }
+
+  .footer-links {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .footer-link {
+    width: 100%;
+    max-width: 260px;
+    text-align: center;
   }
 
   .water-can-wrapper {
