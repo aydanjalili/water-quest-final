@@ -1,0 +1,331 @@
+/* Charity: water Brand Colors & Fonts
+
+Primary Colors:
+- Yellow:     #FFC907
+- Blue:       #2E9DF7
+
+Secondary Colors:
+- Light Blue: #8BD1CB
+- Green:      #4FCB53
+- Orange:     #FF902A
+- Red:        #F5402C
+- Dark Green: #159A48
+- Pink:       #F16061
+
+Fonts:
+- Proxima Nova
+- Avenir
+
+*/
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 20px;
+  background: linear-gradient(135deg, #f7fbff 0%, #eaf6ff 100%);
+  color: #233b4d;
+}
+
+.container {
+  max-width: 680px;
+  margin: 20px auto 24px;
+  background-color: #fff;
+  padding: 24px 24px 20px;
+  border-radius: 16px;
+  box-shadow: 0 8px 25px rgba(46, 157, 247, 0.15);
+}
+
+.game-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  margin: 0 0 10px;
+  color: #233b4d;
+}
+
+.logo-image {
+  width: min(220px, 70vw);
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+.title-text {
+  display: block;
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.game-instructions {
+  font-size: 16px;
+  margin: 0 0 16px;
+  text-align: center;
+  color: #2E9DF7;
+  font-weight: 600;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1px 1fr;
+  align-items: center;
+  margin-bottom: 16px;
+  background: linear-gradient(90deg, #fff7c3 0%, #e5f6ff 100%);
+  padding: 12px 0;
+  border-radius: 10px;
+  border: 2px solid #FFC907;
+}
+
+.stats p {
+  margin: 0;
+  font-size: 17px;
+  font-weight: bold;
+  color: #233b4d;
+  text-align: center;
+}
+
+.stats-divider {
+  width: 1px;
+  height: 28px;
+  background-color: rgba(35, 59, 77, 0.2);
+  justify-self: center;
+}
+
+.achievement {
+  min-height: 46px;
+  margin: 0 auto 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  text-align: center;
+  font-weight: bold;
+  color: #233b4d;
+}
+
+.achievement.feedback {
+  background-color: #fff8dc;
+  border: 2px solid #FFC907;
+  color: #8a5a00;
+}
+
+.achievement.win {
+  background-color: #e8f8eb;
+  border: 2px solid #4FCB53;
+  color: #159A48;
+}
+
+.achievement.lose {
+  background-color: #fff1ef;
+  border: 2px solid #F5402C;
+  color: #a92b1e;
+}
+
+.game-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 auto 10px;
+  max-width: 430px;
+}
+
+.grid-cell {
+  background-color: #eaf6ff;
+  border: 2px dashed #8BD1CB;
+  border-radius: 8px;
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+
+.water-can-wrapper {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 76px;
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+}
+
+.water-can {
+  width: 100%;
+  height: 100%;
+  background-image: url('img/water-can.png');
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-color: transparent;
+  cursor: pointer;
+  border-radius: 0;
+  animation: popUp 0.5s cubic-bezier(0.17, 0.67, 0.34, 2);
+  transform-origin: center;
+}
+
+.dirty-water {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #7a5a3c 0%, #4a3424 100%);
+  border: 2px solid #5d4a2a;
+  border-radius: 50%;
+  cursor: pointer;
+  position: relative;
+  box-shadow: inset 0 0 0 3px rgba(255, 248, 220, 0.35);
+  animation: popUp 0.5s cubic-bezier(0.17, 0.67, 0.34, 2);
+  transform-origin: center;
+}
+
+.dirty-water::before {
+  content: '!';
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  font-weight: bold;
+  color: #fff8dc;
+}
+
+@keyframes popUp {
+  0% {
+    transform: scale(0.5);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+button {
+  background-color: #FFC907;
+  color: #233b4d;
+  border: none;
+  padding: 12px 24px;
+  font-size: 16px;
+  font-weight: bold;
+  border-radius: 999px;
+  cursor: pointer;
+  display: block;
+  transition: transform 0.2s, box-shadow 0.2s, background-color 0.2s;
+  box-shadow: 0 4px 10px rgba(46, 157, 247, 0.15);
+}
+
+button:hover {
+  background-color: #ffd84b;
+  transform: translateY(-2px);
+}
+
+button:focus-visible {
+  outline: 3px solid #2E9DF7;
+  outline-offset: 2px;
+}
+
+.button-row {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.secondary-button {
+  background-color: #2E9DF7;
+  color: white;
+}
+
+.secondary-button:hover {
+  background-color: #1f84d1;
+}
+
+.celebration-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 10;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: -10px;
+  width: 10px;
+  height: 16px;
+  border-radius: 3px;
+  opacity: 0.9;
+  animation: fall 1.2s ease-out forwards;
+}
+
+@keyframes fall {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--move-x), 100vh, 0) rotate(720deg);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  body {
+    padding: 12px;
+  }
+
+  .container {
+    padding: 18px 14px 16px;
+    margin: 8px auto 16px;
+  }
+
+  .game-title {
+    gap: 4px;
+  }
+
+  .logo-image {
+    width: min(180px, 72vw);
+  }
+
+  .title-text {
+    font-size: 24px;
+  }
+
+  .game-instructions {
+    font-size: 15px;
+    margin-bottom: 12px;
+  }
+
+  .stats {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 12px 10px;
+  }
+
+  .stats-divider {
+    display: none;
+  }
+
+  .game-grid {
+    gap: 8px;
+    max-width: 100%;
+  }
+
+  .button-row {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .water-can-wrapper {
+    width: 64px;
+    height: 64px;
+  }
+}
